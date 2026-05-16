@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown, ArrowUpRight, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiMenu, FiX } from 'react-icons/fi';
+import { FiX } from 'react-icons/fi';
+import AnimatedButton from "./AnimatedButton";
+import { HiOutlineMenuAlt4 } from "react-icons/hi";
 
 const navLinks = [
   {
@@ -43,25 +45,35 @@ const navLinks = [
       { label: "Testimonials", href: "#" },
     ],
   },
-  { label: "Work", href: "#" },
+  { label: "Work", href: "#work" },
   { label: "Careers", href: "#" },
-  { label: "Blog", href: "#" },
+  { label: "Blog & Resources", href: "#",
+    dropdown: [
+      { label: "Blog", href: "#" },
+      { label: "CategoryLeaderboard", href: "#" },
+      { label: "Multu-Channel Search Report", href: "#" },
+    ],
+  },
   { label: "Webinar", href: "#" },
 ];
 
-const Navbar = () => {
-  const [mobileOpen, setMobileOpen] = useState(false);
+const Navbar = ({ isMenuOpen, setIsMenuOpen }) => {
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [mobileExpanded, setMobileExpanded] = useState(null);
   const timeoutRef = useRef(null);
 
+  // Body scroll lock hander
   useEffect(() => {
-    if (mobileOpen) {
+    if (isMenuOpen) {
       document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = "";
     }
-  }, [mobileOpen]);
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMenuOpen]);
 
   const handleMouseEnter = (label) => {
     clearTimeout(timeoutRef.current);
@@ -72,21 +84,17 @@ const Navbar = () => {
     timeoutRef.current = setTimeout(() => setActiveDropdown(null), 150);
   };
 
+  // Link Click e mobile menu close korar helper function
+  const handleLinkClick = () => {
+    setIsMenuOpen(false);
+  };
+
   return (
     <>
-      {!mobileOpen && (
-        <div className="bg-teal-100 m-2 rounded-full text-black text-xs text-center py-1 flex items-center justify-center gap-3 relative z-[60]">
-          <span>
-            🚨 <a href="#">The Category Leaderboard - Live Now</a> 🚨
-          </span>
-        </div>
-      )}
-      <header className={`sticky top-0 z-50 transition-all duration-300 ${
-        mobileOpen ? "bg-transparent border-none" : "bg-gray-100 border-b border-gray-100"
-      }`}>
+      <header className="absolute top-0 left-0 w-full z-50">
         <div className="max-w-[1400px] mx-auto px-6 h-20 flex items-center justify-between">
           <a href="/" className="flex-shrink-0 z-[60]">
-            <span className={`font-bold text-2xl tracking-tighter transition-colors duration-300 ${mobileOpen ? "text-white" : "text-black"}`}>
+            <span className="font-bold text-2xl tracking-tighter text-white">
               Rise at Seven
             </span>
           </a>
@@ -95,15 +103,24 @@ const Navbar = () => {
           <nav className="hidden lg:flex items-center gap-2">
             {navLinks.map((link) =>
               link.dropdown ? (
-                <div key={link.label} className="relative" onMouseEnter={() => handleMouseEnter(link.label)} onMouseLeave={handleMouseLeave}>
-                  <button className="flex items-center gap-1 px-3 py-2 text-[15px] font-semibold text-gray-700 hover:text-black">
+                <div 
+                  key={link.label} 
+                  className="relative" 
+                  onMouseEnter={() => handleMouseEnter(link.label)} 
+                  onMouseLeave={handleMouseLeave}
+                >
+                  <button className="flex items-center gap-1 px-3 py-2 text-[15px] font-semibold text-white">
                     {link.label}
                     <ChevronDown size={14} className={`transition-transform ${activeDropdown === link.label ? "rotate-180" : ""}`} />
                   </button>
                   {activeDropdown === link.label && (
                     <div className="absolute top-full left-0 mt-1 bg-white border border-gray-100 rounded-xl shadow-xl py-2 min-w-[240px]">
                       {link.dropdown.map((item) => (
-                        <a key={item.label} href={item.href} className="block px-5 py-3 text-sm text-gray-700 hover:bg-gray-50 font-medium">
+                        <a 
+                          key={item.label} 
+                          href={item.href} 
+                          className="block px-5 py-3 text-sm text-gray-700 hover:bg-gray-50 font-medium"
+                        >
                           {item.label}
                         </a>
                       ))}
@@ -111,7 +128,11 @@ const Navbar = () => {
                   )}
                 </div>
               ) : (
-                <a key={link.label} href={link.href} className="px-3 py-2 text-[15px] font-semibold text-gray-700 hover:text-black">
+                <a 
+                  key={link.label} 
+                  href={link.href} 
+                  className="px-3 py-2 text-[15px] font-semibold text-white"
+                >
                   {link.label}
                 </a>
               )
@@ -119,22 +140,21 @@ const Navbar = () => {
           </nav>
 
           <div className="flex items-center gap-4">
-            <a href="#" className="hidden lg:flex items-center gap-1.5 bg-black text-white text-sm font-bold px-6 py-3 rounded-full hover:bg-zinc-800 transition-all">
-              Get in touch <ArrowUpRight size={16} />
-            </a>
+            <AnimatedButton className='hidden md:block w-full bg-black text-white p-2 rounded-full text-md' text="Get In Touch" />
+      
             <button
-              onClick={() => setMobileOpen(!mobileOpen)}
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="lg:hidden relative z-[60] w-10 h-10 flex items-center justify-center transition-all duration-300"
               aria-label="Toggle menu"
             >
               <AnimatePresence mode="wait">
-                {mobileOpen ? (
+                {isMenuOpen ? ( 
                   <motion.span key="x" className="text-white" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
                     <FiX size={28} />
                   </motion.span>
                 ) : (
-                  <motion.span key="menu" className="text-black" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                    <FiMenu size={28} />
+                  <motion.span key="menu" className="text-white" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                    <HiOutlineMenuAlt4 size={28} />
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -144,18 +164,18 @@ const Navbar = () => {
 
         {/* --- ANIMATED MOBILE MENU --- */}
         <AnimatePresence>
-          {mobileOpen && (
+          {isMenuOpen && (   
             <motion.div
               key="mobile-menu"
               initial={{ opacity: 0, clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
               animate={{ opacity: 1, clipPath: 'circle(150% at calc(100% - 44px) 44px)' }}
               exit={{ opacity: 0, clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
               transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-              className="fixed inset-0 bg-black/60 rounded-2xl m-2 lg:hidden flex flex-col pt-25 px-4 z-[55]"
+              className="fixed inset-0 bg-black/50 rounded-2xl m-2 lg:hidden flex flex-col pt-25 px-4 z-[55]"
               style={{ backdropFilter: 'blur(30px)' }}
             >
-              <nav className="flex-1 overflow-y-auto custom-scrollbar">
-                <ul className="space-y-1">
+              <nav className="flex-1 overflow-y-auto custom-scrollbar pt-8">
+                <ul className="space-y-4">
                   {navLinks.map((link, i) => (
                     <motion.li 
                       key={link.label} 
@@ -167,16 +187,20 @@ const Navbar = () => {
                         <div>
                           <button
                             onClick={() => setMobileExpanded(mobileExpanded === link.label ? null : link.label)}
-                            className="w-full flex items-center justify-between text-white text-4xl font-semibold tracking-tight text-left"
+                            className="w-full flex items-center justify-between text-white text-4xl font-semibold tracking-tight text-left py-2"
                           >
                             {link.label}
                             {mobileExpanded === link.label ? <ChevronUp size={28} /> : <ChevronDown size={28} />}
                           </button>
-                          <div className={`overflow-hidden transition-all duration-300 ${mobileExpanded === link.label ? "max-h-[500px] mt-4" : "max-h-0"}`}>
-                            <ul className="space-y-3 pl-2">
+                          <div className={`overflow-hidden transition-all duration-300 ${mobileExpanded === link.label ? "max-h-[500px] mt-4 mb-2" : "max-h-0"}`}>
+                            <ul className="space-y-3 pl-4 border-l border-white/20">
                               {link.dropdown.map((item) => (
                                 <li key={item.label}>
-                                  <a href={item.href} className="text-white text-lg font-medium flex items-center justify-between group">
+                                  <a 
+                                    href={item.href} 
+                                    onClick={handleLinkClick}
+                                    className="text-white/80 hover:text-white text-xl font-medium block py-1"
+                                  >
                                     {item.label}
                                   </a>
                                 </li>
@@ -185,7 +209,11 @@ const Navbar = () => {
                           </div>
                         </div>
                       ) : (
-                        <a href={link.href} className="flex items-center justify-between text-white text-4xl font-semibold tracking-tight group">
+                        <a 
+                          href={link.href} 
+                          onClick={handleLinkClick}
+                          className="flex items-center justify-between text-white text-4xl font-semibold tracking-tight py-2 hover:text-gray-300"
+                        >
                           {link.label}
                         </a>
                       )}
@@ -193,15 +221,9 @@ const Navbar = () => {
                   ))}
                 </ul>
               </nav>
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-              >
-                <a href="#" className="flex items-center justify-center gap-2 w-full bg-white text-gray-800 font-semibold py-2 mb-2 rounded-full text-lg">
-                  Get In Touch <ArrowUpRight size={20} />
-                </a>
-              </motion.div>
+              <div className="py-6 flex gap-4 flex-col md:flex-row">
+                <AnimatedButton className='w-full bg-white text-black p-2 rounded-full text-md' text="Get In Touch" />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
