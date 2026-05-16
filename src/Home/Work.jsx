@@ -8,13 +8,13 @@ import VideoSection from "./WorkComponents/VideoSection";
 
 const Work = () => {
   return (
-    <div id="work" className="scroll-mt-20"> 
-      <Hero />
-      <CaseStudySection />
-      <StatsSection />
-      <SocialCampaing />
-      <Result />
-      <VideoSection />
+    <div id="work">
+      <Hero></Hero>
+      <CaseStudySection></CaseStudySection>
+      <StatsSection></StatsSection>
+      <SocialCampaing></SocialCampaing>
+      <Result></Result>
+      <VideoSection></VideoSection>
     </div>
   );
 };
