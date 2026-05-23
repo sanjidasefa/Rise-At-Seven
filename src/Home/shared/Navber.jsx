@@ -45,7 +45,7 @@ const navLinks = [
       { label: "Testimonials", href: "#" },
     ],
   },
-  { label: "Work", href: "/#work" },
+  { label: "Work", href: "/work" },
   { label: "Careers", href: "#" },
   { label: "Blog & Resources", href: "#",
     dropdown: [

@@ -8,7 +8,7 @@ import VideoSection from "./WorkComponents/VideoSection";
 
 const Work = () => {
   return (
-    <div id="work">
+    <div>
       <Hero></Hero>
       <CaseStudySection></CaseStudySection>
       <StatsSection></StatsSection>
